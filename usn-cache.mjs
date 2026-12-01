@@ -9,7 +9,8 @@ import {currentUsnJournals} from './vss.mjs';
 
 const decimal=s=>typeof s==='string'&&/^(0|[1-9]\d{0,19})$/.test(s);
 const hash=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
-const LIMIT=128*1024*1024;
+// Long paths plus authenticated hashes can exceed 128 MiB at ~258k files.
+const LIMIT=512*1024*1024;
 const epoch=116444736000000000n;
 
 export function validJournal(j){
