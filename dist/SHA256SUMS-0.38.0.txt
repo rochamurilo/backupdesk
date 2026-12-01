@@ -1,0 +1,4 @@
+77144fc90e7d4f3b6ec9e7300b24b8d167986c37af197817d6940b16e50da8c3  BackupDesk-Atualizacao-Client-0.38.0-x64.exe
+d2bf7a28b36e8e84c3d699b8d300804a33a668f6ef153eacebc6550bb8c61a1f  BackupDesk-Client-0.38.0-x64.exe
+03059aaf1fb6dfe6ff6834aeefa761ef9a13c2fe3e6a3c8b59d05f77df797500  BackupDesk-Atualizacao-Master-0.38.0-x64.exe
+165a0a7f5a72fc208640f70a19cb83789f19c628009c768850e5cdf6044fdccd  BackupDesk-Master-0.38.0-x64.exe
