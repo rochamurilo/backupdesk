@@ -17,7 +17,9 @@ function Invoke-Client($Request){
 }
 try{
  $principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent());if($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'O cliente de teste não pode executar como administrador.'}
- $probe=Invoke-Client @{action='probe'};if(-not $probe.automatic){throw 'Componente não responde.'};if(-not $probe.component_restarted){throw 'O usuário comum não comprovou recuperação do componente parado.'}
+ $cold=[Diagnostics.Stopwatch]::StartNew();$started=Invoke-Client @{action='cleanup'};$cold.Stop()
+ if(-not $started.cleaned -or -not $started.component_restarted -or $cold.ElapsedMilliseconds -lt 24000){throw 'O usuário comum não aguardou a inicialização lenta do componente.'}
+ $probe=Invoke-Client @{action='probe'};if(-not $probe.automatic){throw 'Componente não responde após inicialização lenta.'}
  $scheduler=New-Object -ComObject 'Schedule.Service';$scheduler.Connect();$registered=$scheduler.GetFolder('\').GetTask('BackupDeskVSS-master-'+$sid)
  $refused=$false;try{$registered.SetSecurityDescriptor($registered.GetSecurityDescriptor(4),0)}catch{$refused=$true}
  if(-not $refused){throw 'Usuário comum conseguiu alterar a permissão da tarefa SYSTEM.'}
@@ -31,6 +33,9 @@ try{
   $stalled.Connect(2000);Start-Sleep -Seconds 11
   if(-not (Invoke-Client @{action='probe'}).automatic){throw 'Cliente sem solicitação bloqueou o componente.'}
  }finally{$stalled.Dispose()}
+ $env:BACKUPDESK_TEST_ROOT=$PSScriptRoot
+ & (Join-Path $PSScriptRoot 'node.exe') (Join-Path $PSScriptRoot 'agent\usn-check.mjs')
+ if($LASTEXITCODE -ne 0){throw 'A integração nativa USN não passou.'}
  $payload=[Text.Encoding]::UTF8.GetBytes('Arquivo de teste bloqueado; não é um PST real do Outlook.')
  [IO.File]::WriteAllBytes($fixture,$payload)
  [IO.File]::SetLastWriteTimeUtc($fixture,[datetime]'2025-06-15T11:12:13Z')
@@ -44,6 +49,8 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Não foi possível ler o snapshot real.'}
  $refused=$false;try{$null=Invoke-Client @{action='delete';id=$snapshot.id;client=('c'*64)}}catch{$refused=$true}
  if(-not $refused){throw 'Outra instalação conseguiu remover o snapshot.'}
+ $refused=$false;try{$null=Invoke-Client @{action='usn';id=$snapshot.id;client=('c'*64)}}catch{$refused=$true}
+ if(-not $refused){throw 'Outra instalação conseguiu consultar o diário do snapshot.'}
  $removedId=$snapshot.id;$null=Invoke-Client @{action='delete';id=$snapshot.id};$snapshot=$null
  $env:BACKUPDESK_TEST_SOURCE=$fixture
  $env:BACKUPDESK_TEST_DEST=Join-Path $PSScriptRoot ('backupdesk-destination-'+[guid]::NewGuid().ToString('N'))

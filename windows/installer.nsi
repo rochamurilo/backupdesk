@@ -8,25 +8,25 @@ Var VssOwnerSid
 Var PreparedUpdate
 !ifdef CLIENT
   !define PRODUCT "BackupDesk Client"
-  !define VERSION "0.37.0"
+  !define VERSION "0.38.0"
   !define KEY "BackupDeskClient"
   !define FOLDER "BackupDeskClient"
   !define UPDATE_PRODUCT "client"
   !ifdef UPDATE_ONLY
-   OutFile "../dist/BackupDesk-Atualizacao-Client-0.37.0-x64.exe"
+   OutFile "../dist/BackupDesk-Atualizacao-Client-0.38.0-x64.exe"
   !else
-   OutFile "../windows/build/BackupDesk-Client-0.37.0-x64.exe"
+   OutFile "../windows/build/BackupDesk-Client-0.38.0-x64.exe"
   !endif
 !else
   !define PRODUCT "BackupDesk Master"
-  !define VERSION "0.37.0"
+  !define VERSION "0.38.0"
   !define KEY "BackupDesk"
   !define FOLDER "BackupDesk"
   !define UPDATE_PRODUCT "master"
   !ifdef UPDATE_ONLY
-   OutFile "../dist/BackupDesk-Atualizacao-Master-0.37.0-x64.exe"
+   OutFile "../dist/BackupDesk-Atualizacao-Master-0.38.0-x64.exe"
   !else
-   OutFile "../dist/BackupDesk-Master-0.37.0-x64.exe"
+   OutFile "../dist/BackupDesk-Master-0.38.0-x64.exe"
   !endif
 !endif
 !ifdef UPDATE_ONLY
@@ -121,6 +121,7 @@ Section "${PRODUCT}" Main
  File "../agent-schedule-state.mjs"
  File "../filesystem.mjs"
  File "../disk-backup.mjs"
+ File "../usn-cache.mjs"
  File "../restic-backup.mjs"
  File "../restic-runner.mjs"
  File "../restic-policy.mjs"
@@ -152,6 +153,9 @@ Section "${PRODUCT}" Main
  File "../vss.mjs"
  SetOutPath "$INSTDIR\windows"
  File "vss-client.ps1"
+ File "vss-io.ps1"
+ File "usn-files.ps1"
+ File "usn-native.ps1"
  File "protect-key.ps1"
  File /oname=restic.exe "build/restic.exe"
  SetOutPath "$INSTDIR\licenses\restic"
@@ -197,8 +201,8 @@ Section "${PRODUCT}" Main
  File "build/BackupDesk.exe"
  File /oname=VSSComponentSetup.exe "build/BackupDeskVSSComponent.exe"
  SetOutPath "$INSTDIR\dist"
- File "build/BackupDesk-Client-0.37.0-x64.exe"
- File "../dist/BackupDesk-Atualizacao-Client-0.37.0-x64.exe"
+ File "build/BackupDesk-Client-0.38.0-x64.exe"
+ File "../dist/BackupDesk-Atualizacao-Client-0.38.0-x64.exe"
  SetOutPath "$INSTDIR"
 !ifndef UPDATE_ONLY
  nsExec::ExecToStack '"$INSTDIR\node.exe" "$INSTDIR\server.mjs" --prepare-master'
@@ -292,8 +296,8 @@ Section "Uninstall"
  Delete "$INSTDIR\public\app.js"
  Delete "$INSTDIR\public\style.css"
  RMDir "$INSTDIR\public"
- Delete "$INSTDIR\dist\BackupDesk-Client-0.37.0-x64.exe"
- Delete "$INSTDIR\dist\BackupDesk-Atualizacao-Client-0.37.0-x64.exe"
+ Delete "$INSTDIR\dist\BackupDesk-Client-0.38.0-x64.exe"
+ Delete "$INSTDIR\dist\BackupDesk-Atualizacao-Client-0.38.0-x64.exe"
  RMDir "$INSTDIR\dist"
 !else
  Delete "$DESKTOP\BackupDesk Client.lnk"
