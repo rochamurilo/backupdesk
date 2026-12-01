@@ -185,6 +185,7 @@ jobs:
             !/*/
             /windows/
             /test/
+            /checks/usn-large-cache.mjs
             /dist/BackupDesk-Master-0.25.0-x64.exe
             /dist/BackupDesk-Master-0.38.0-x64.exe
             /dist/BackupDesk-Atualizacao-Client-0.38.0-x64.exe
@@ -202,6 +203,8 @@ jobs:
         run: node --test test/schedule.test.mjs test/agent-schedule-state.test.mjs
       - name: Test persistent client identity
         run: node --test test/client-package.test.mjs
+      - name: Test 258000-entry encrypted USN cache
+        run: node --max-old-space-size=4096 checks/usn-large-cache.mjs
       - name: Test real named installer and update
         shell: powershell
         run: |
