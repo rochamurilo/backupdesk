@@ -21,3 +21,9 @@ O estado fica cifrado por repositório, registra a última auditoria integral se
 USN exige origem local NTFS, VSS e diário disponível. Uma pasta UNC/SMB acessada remotamente não fornece o diário do servidor. Para aproveitar USN, execute o agente no servidor que possui a origem local; o destino pode continuar em rede. A enumeração de diretórios continua existindo. O motor nativo ainda verifica sua base completa, e o Restic mantém as leituras necessárias ao seu próprio backup. Portanto, isto reduz a comparação preliminar de conteúdo, sem prometer eliminar todas as leituras ou tempo constante.
 
 Atualize Master e Clients para 0.38.0 com seus pacotes correspondentes, na conta e pasta originais. Os atualizadores preservam chaves, rotinas, preferências e o acesso aos backups anteriores. A instalação do componente protegido exige a elevação habitual. O código não reinicia serviços globais nem remove snapshots de outras ferramentas.
+
+## Evidência de validação
+
+O componente integrado passou nos três jobs Windows da [execução 46696256571](https://github.com/rochamurilo/backupdesk/actions/runs/46696256571), em Windows Server 2022 e Windows 2025. O teste nativo roda sob usuário comum, exige reuso de 2/2 hashes na segunda execução, força rehash após alteração com tamanho e timestamp em nanossegundos preservados e restaura o conteúdo novo nos motores nativo e Restic. Inclui escritor aberto, hardlinks, renomeação e exclusão. Os fluxos Chromium também passaram.
+
+Os quatro pacotes 0.38.0 foram extraídos e comparados às fontes: 62 arquivos conferidos por pacote e sete scripts do componente protegido idênticos aos arquivos de produção. O manifesto SHA-256 acompanha os executáveis na branch de distribuição.
