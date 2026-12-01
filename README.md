@@ -1,4 +1,5 @@
-# BackupDesk 0.37.0 — versão de teste
+# BackupDesk — versões de teste
+Versão 0.38.0: USN integrado às correções VSS, sem expiração fixa dos hashes e com auditoria Restic em partições diárias. [Comportamento, limites e instalação](docs/usn-release-0.38.0.md). Os links antigos abaixo pertencem à versão publicada anteriormente.
 
 [Baixar Master Windows x64](https://raw.githubusercontent.com/rochamurilo/backupdesk/main/dist/BackupDesk-Master-0.37.0-x64.exe)
 
