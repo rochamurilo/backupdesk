@@ -6,6 +6,10 @@ on:
         description: Testar componente VSS e rede sem executar instaladores
         type: boolean
         default: false
+      packages_only:
+        description: Testar somente os instaladores já gerados (componente validado separadamente)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -85,6 +89,7 @@ permissions:
   contents: read
 jobs:
   native-vss:
+    if: ${{ !inputs.packages_only }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
@@ -122,6 +127,7 @@ jobs:
             throw
           }
   native-update:
+    if: ${{ !inputs.packages_only }}
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
@@ -216,6 +222,7 @@ jobs:
           }
 
   native-network:
+    if: ${{ !inputs.packages_only }}
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
