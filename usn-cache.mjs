@@ -21,13 +21,13 @@ export function continuousJournal(previous,current){
 
 // One unprivileged helper per backup, not one PowerShell process per file.
 // Paths travel over stdin; neither file names nor credentials enter command args.
-export async function readWindowsUsn(requests,{signal}={}){
+export async function readWindowsUsn(requests,{signal,onProgress=()=>{}}={}){
  signal?.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const child=spawn('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',fileURLToPath(new URL('./windows/usn-files.ps1',import.meta.url))],{windowsHide:true,signal,stdio:['pipe','pipe','pipe']});
   const rows=new Map();let buffer='',invalid=false;
   const fail=()=>{invalid=true;child.kill()};
-  const timer=setTimeout(fail,600000);timer.unref();
+  let reported=0;const timer=setTimeout(fail,Math.min(3600000,Math.max(600000,requests.length*20)));timer.unref();
   if(process.env.BACKUPDESK_USN_TEST_DIAGNOSTICS==='1')child.stderr.on('data',chunk=>process.stderr.write(chunk));else child.stderr.resume();child.stdout.setEncoding('utf8');child.stdin.on('error',()=>{invalid=true});
   child.stdout.on('data',chunk=>{
    buffer+=chunk;let end;
@@ -35,7 +35,7 @@ export async function readWindowsUsn(requests,{signal}={}){
     const parts=buffer.slice(0,end).replace(/\r$/,'').split('\t');buffer=buffer.slice(end+1);
     const index=Number(parts.shift());
     if(!Number.isSafeInteger(index)||index<0||index>=requests.length||rows.has(index)||!(parts.length===1&&parts[0]==='-'||parts.length===6&&parts.every(decimal))){fail();return}
-    rows.set(index,parts[0]==='-'?null:parts);
+    rows.set(index,parts[0]==='-'?null:parts);if(performance.now()-reported>=250||rows.size===requests.length){reported=performance.now();onProgress(rows.size)}
    }
    if(buffer.length>8192)fail();
   });
@@ -67,7 +67,7 @@ export async function createUsnCache({files,snapshots=[],scopeKey,device,encrypt
  try{const info=await lstat(cacheFile);if(!info.isFile()||info.isSymbolicLink()||info.size>LIMIT)throw Error();previous=openJSON(JSON.parse(await readFile(cacheFile,'utf8')),encryption.dataKey);if(previous.format!=='backupdesk-usn-cache-v1'||previous.scope!==scopeKey||previous.device!==device||!previous.entries||!previous.volumes)previous=null}catch{stats.reason='cache-unavailable'}
  signal?.throwIfAborted();onProgress({stage:'usn_scanning',currentFile:'',processedBytes:0,totalBytes:null,totalFiles:requests.length});
  let rows;
- try{rows=await readStamps(requests,{signal})}catch{signal?.throwIfAborted();stats.reason='metadata-unavailable';return noop}
+ try{rows=await readStamps(requests,{signal,onProgress:done=>onProgress({stage:'usn_scanning',filesDone:done,totalFiles:requests.length,processedBytes:0,totalBytes:null})})}catch{signal?.throwIfAborted();stats.reason='metadata-unavailable';return noop}
  let confirmed;
  try{confirmed=await confirmJournals(snapshots,{signal})}catch{signal?.throwIfAborted();stats.reason='journal-confirmation-unavailable';return noop}
  const proofs=new Map();

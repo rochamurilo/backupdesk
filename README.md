@@ -537,7 +537,7 @@ Validação final Windows: os quatro jobs da [execução 43959217373](https://gi
 
 Os três downloads públicos da 0.37.0 foram baixados após a publicação e conferidos com os hashes de `dist/SHA256SUMS.txt`.
 
-## Comparação acelerada por USN — em desenvolvimento
+## Comparação acelerada por USN — versão 0.38.0
 
 Em origens locais NTFS com VSS e criptografia, os motores nativo e Restic podem
 reaproveitar SHA-256 calculados em uma execução anterior. O componente protegido
@@ -563,8 +563,8 @@ A enumeração das pastas, verificação da base do motor nativo, leitura/cópia
 pelo Restic, verificações de integridade e hashes de restauração continuam existindo.
 A otimização reduz a leitura preliminar dos arquivos inalterados; não elimina todas
 as leituras do backup nem dispensa validação de PST/OST no Outlook.
-Cada hash é relido no máximo após cinco dias, mesmo com USN inalterado. Reaproveitar
-um hash não renova esse prazo; relógio atrasado também exige nova leitura. O diário
+A idade do hash não força uma releitura quando a prova USN permanece válida.
+Relógio atrasado ou prova inválida exigem nova leitura. O diário
 indica alterações pelo sistema de arquivos e não substitui uma auditoria periódica
 do conteúdo, inclusive para detectar problemas que não gerem registros USN.
 
